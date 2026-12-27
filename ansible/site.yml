@@ -36,6 +36,8 @@
     nightingale_server: http://192.168.1.100:64448
     # KaraokeDock, for "Request a song" in that app
     nightingale_requests: http://192.168.1.100:64450
+    # phone-mic on Unraid, for "Sing with your phone" (unraid-playbook docs/karaoke.md)
+    nightingale_phones: http://192.168.1.100:64451
     # Glasshouse config.json keys this playbook owns (dotted paths); everything else stays TV-owned
     glasshouse_config:
       # syslog forwarding to the PiKVM receiver (pikvm-playbook roles/syslog_receiver); kernel runs dmesg every 30 s
@@ -346,7 +348,7 @@
       ansible.builtin.shell: |
         set -e
         FILE=/var/lib/webosbrew/nightingale.json
-        WANT={{ {'server': nightingale_server, 'requests': nightingale_requests} | to_json | quote }}
+        WANT={{ {'server': nightingale_server, 'requests': nightingale_requests, 'phones': nightingale_phones} | to_json | quote }}
         HAVE=$(ssh {{ tv_alias }} "cat $FILE 2>/dev/null || true")
         if [ "$WANT" != "$HAVE" ]; then
           printf '%s\n' "$WANT" | ssh {{ tv_alias }} "cat > $FILE && chmod 644 $FILE"

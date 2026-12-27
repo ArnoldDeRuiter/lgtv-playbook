@@ -6,6 +6,20 @@
 
 - [ ] Install [LeanTube](https://github.com/hyperpuncher/leantube): light, ad-free, open source (MIT) YouTube client with SponsorBlock. In Homebrew Channel, add the repository `https://leantube.app/webos`, then install **LeanTube** (`org.hyperpuncher.leantube`). Not installed or tested yet (2026-12-27, latest release 0.20.1). It is young (since October 2026) and a native app, so look at what it needs before installing.
 
+## Bluetooth does not always start (remote without pointer)
+
+- [ ] Try these in order, and write down after each one whether the pointer comes back:
+  1. Fresh batteries in the remote (the last stored level was 52%).
+  2. Unplug the TV, remove both USB devices (Philips stick, AX88179 network adapter), hold the power button on the TV itself for 30 seconds, wait a minute, plug it in again. Unplugging alone was tried on 2026-12-27; holding the button and removing the USB devices were not.
+  3. Wait 5 minutes after turning on, then press the wheel (OK) while pointing at the TV.
+  4. Still failing at startup: LG support, as a hardware fault.
+
+**What the logs say (2026-12-27, times in UTC as the TV writes them):** the TV's own Bluetooth chip (MediaTek, internal USB) often fails to load its firmware: `btmtk load rom patch failed!`, USB errors -71 and -110. This happened on 2026-12-22, 26 and 27. It is not dead: on 2026-12-27 it failed from 13:04 to 13:08, then loaded, and the remote (MR25GA) connected over Bluetooth at 13:08, 13:11 and 13:13. On 2026-12-22 it failed from 19:23 to 19:27 and the remote connected at 19:53. While it fails, the remote only works over infrared: no pointer, no microphone.
+
+Weak batteries can make the remote drop out, but cannot cause these firmware errors, which are inside the TV. Do not unpair the remote (hold Back and Home) while the chip fails: pairing again needs Bluetooth.
+
+Check from pikvm: `grep -E "BLUETOOTH HID.*MR25|btmtk load rom patch failed" logs/lgtv/YYYY-MM-DD.log`. General tips: https://thetechgorilla.com/lg-tv-remote-not-working/
+
 ## Hue Sync (LG TV app) - decide, then install and set up
 
 - [ ] Decide whether Hue Sync is worth it here; only then buy/install. Checked 2026-11-08, nothing bought or installed yet.

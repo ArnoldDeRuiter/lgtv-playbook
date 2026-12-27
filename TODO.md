@@ -10,7 +10,9 @@
 
 ## Bluetooth does not always start (remote without pointer)
 
-2026-12-27, evening: the pointer works again (Captain). The steps below are for when it comes back.
+2026-12-27, evening: the pointer worked, but dropped out about every 10 seconds. The whole Wi-Fi/Bluetooth chip (`usb 7-1`, MediaTek) left the USB bus and came back, and `webos-bluetooth-service` crashed each time: 721 times in 2 hours 28 minutes. Taking the Philips stick out of the running TV did not help. After a power cut at the socket (Home Assistant), without the stick: no dropout in the first 3 minutes, with the AX88179 in. Not known yet: whether the power cut or the missing stick did it, and whether it lasts (on 2026-12-17 the first dropout came about 85 minutes after the start).
+
+Count since the start, on the TV: `systemctl show webos-bluetooth-service -p NRestarts` and `cat /sys/bus/usb/devices/7-1/devnum` (2 = never dropped out).
 
 - [ ] Try these in order, and write down after each one whether the pointer comes back:
   1. Fresh batteries in the remote (the last stored level was 52%).

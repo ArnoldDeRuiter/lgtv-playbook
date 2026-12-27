@@ -1,7 +1,7 @@
 # TODO
 
 - [x] 2026-11-08: TV syslog to the PiKVM receiver. `ansible/site.yml` sets only the keys in `glasshouse_config` of `/var/lib/tvweb/config.json` (`glasshouse_config` var, sources `system`, `glasshouse` and `kernel`) and restarts tvweb when it changed. Logs land in pikvm `logs/lgtv/`; pikvm syslog-ng reparses Glasshouse's RFC 5424 lines (`p_rfc5424`).
-- [ ] No TV logs on pikvm while the TV's clock is wrong: Glasshouse sends nothing before 2026 (`CLOCK_FLOOR_MS` in its `server/lib/syslog.js`). Seen 2026-12-27 after a cold boot: clock at 2023-01-01, `useNetworkTime` false, MQTT to Home Assistant down too (`certificate is not yet valid`). No setting of the forwarding is wrong. Lasting fix, not applied yet: Glasshouse's own `ntp` setting (`ntp.server` in `glasshouse_config`, see its `docs/ntp.md`).
+- [x] 2026-12-27: no TV logs on pikvm while the TV's clock is wrong: Glasshouse sends nothing before 2026 (`CLOCK_FLOOR_MS` in its `server/lib/syslog.js`). Seen 2026-12-27 after a cold boot: clock at 2023-01-01, `useNetworkTime` false, MQTT to Home Assistant down too (`certificate is not yet valid`). No setting of the forwarding is wrong. Fixed with Glasshouse's own `ntp` setting: `ntp` in `glasshouse_config`, time from Unraid (`192.168.1.100`).
 
 ## LeanTube (YouTube client) - install
 

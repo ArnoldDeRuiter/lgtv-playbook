@@ -48,6 +48,12 @@
           hostname: lgtv
           sources: [system, glasshouse, kernel]
           redact: true
+      # The TV's clock, from Unraid: LG's own sync can stay away after a cold boot (2026-12-27), and with a wrong date
+      # covers, MQTT to Home Assistant and the syslog forwarding above stop working
+      - key: ntp
+        value:
+          server: 192.168.1.100
+          port: 123
       # Watch time sensors in HA; records what is watched, kept on the TV for 13 months
       - key: history.enabled
         value: true

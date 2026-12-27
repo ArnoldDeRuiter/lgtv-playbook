@@ -34,6 +34,8 @@
     initd_dir: /var/lib/webosbrew/init.d
     # Read by the nightingale-webos app on every start; wins over an address typed on the TV
     nightingale_server: http://192.168.1.100:64448
+    # KaraokeDock, for "Request a song" in that app
+    nightingale_requests: http://192.168.1.100:64450
     # Glasshouse config.json keys this playbook owns (dotted paths); everything else stays TV-owned
     glasshouse_config:
       # syslog forwarding to the PiKVM receiver (pikvm-playbook roles/syslog_receiver); kernel runs dmesg every 30 s
@@ -337,14 +339,14 @@
         cmd: ssh {{ tv_alias }} '{{ initd_dir }}/60-retroarch-usb'
       changed_when: false
 
-    # --- 7. Nightingale server address (karaoke) ---
+    # --- 7. Nightingale server addresses (karaoke) ---
     # Its own file, not tv-credentials.json: the app's page reads it, and must not see the logins. Not a secret.
 
-    - name: Install or update the Nightingale server address
+    - name: Install or update the Nightingale server addresses
       ansible.builtin.shell: |
         set -e
         FILE=/var/lib/webosbrew/nightingale.json
-        WANT={{ {'server': nightingale_server} | to_json | quote }}
+        WANT={{ {'server': nightingale_server, 'requests': nightingale_requests} | to_json | quote }}
         HAVE=$(ssh {{ tv_alias }} "cat $FILE 2>/dev/null || true")
         if [ "$WANT" != "$HAVE" ]; then
           printf '%s\n' "$WANT" | ssh {{ tv_alias }} "cat > $FILE && chmod 644 $FILE"

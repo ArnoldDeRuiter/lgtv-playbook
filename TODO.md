@@ -1,12 +1,16 @@
 # TODO
 
 - [x] 2026-11-08: TV syslog to the PiKVM receiver. `ansible/site.yml` sets only the keys in `glasshouse_config` of `/var/lib/tvweb/config.json` (`glasshouse_config` var, sources `system`, `glasshouse` and `kernel`) and restarts tvweb when it changed. Logs land in pikvm `logs/lgtv/`; pikvm syslog-ng reparses Glasshouse's RFC 5424 lines (`p_rfc5424`).
+- [ ] No TV logs on pikvm while the TV's clock is wrong: Glasshouse sends nothing before 2026 (`CLOCK_FLOOR_MS` in its `server/lib/syslog.js`). Seen 2026-12-27 after a cold boot: clock at 2023-01-01, `useNetworkTime` false, MQTT to Home Assistant down too (`certificate is not yet valid`). No setting of the forwarding is wrong. Lasting fix, not applied yet: Glasshouse's own `ntp` setting (`ntp.server` in `glasshouse_config`, see its `docs/ntp.md`).
 
 ## LeanTube (YouTube client) - install
 
-- [ ] Install [LeanTube](https://github.com/hyperpuncher/leantube): light, ad-free, open source (MIT) YouTube client with SponsorBlock. In Homebrew Channel, add the repository `https://leantube.app/webos`, then install **LeanTube** (`org.hyperpuncher.leantube`). Not installed or tested yet (2026-12-27, latest release 0.20.1). It is young (since October 2026) and a native app, so look at what it needs before installing.
+- [x] 2026-12-27: [LeanTube](https://github.com/hyperpuncher/leantube) 0.20.1 (`org.hyperpuncher.leantube`) installed from its GitHub release, checksum checked, no service and no install scripts in the package. Not opened yet.
+- [ ] For updates: in Homebrew Channel, Settings, Repositories, add `https://leantube.app/webos`.
 
 ## Bluetooth does not always start (remote without pointer)
+
+2026-12-27, evening: the pointer works again (Captain). The steps below are for when it comes back.
 
 - [ ] Try these in order, and write down after each one whether the pointer comes back:
   1. Fresh batteries in the remote (the last stored level was 52%).

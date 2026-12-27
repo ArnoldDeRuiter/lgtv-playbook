@@ -2,6 +2,10 @@
 
 - [x] 2026-11-08: TV syslog to the PiKVM receiver. `ansible/site.yml` sets only the keys in `glasshouse_config` of `/var/lib/tvweb/config.json` (`glasshouse_config` var, sources `system`, `glasshouse` and `kernel`) and restarts tvweb when it changed. Logs land in pikvm `logs/lgtv/`; pikvm syslog-ng reparses Glasshouse's RFC 5424 lines (`p_rfc5424`).
 
+## LeanTube (YouTube client) - install
+
+- [ ] Install [LeanTube](https://github.com/hyperpuncher/leantube): light, ad-free, open source (MIT) YouTube client with SponsorBlock. In Homebrew Channel, add the repository `https://leantube.app/webos`, then install **LeanTube** (`org.hyperpuncher.leantube`). Not installed or tested yet (2026-12-27, latest release 0.20.1). It is young (since October 2026) and a native app, so look at what it needs before installing.
+
 ## Hue Sync (LG TV app) - decide, then install and set up
 
 - [ ] Decide whether Hue Sync is worth it here; only then buy/install. Checked 2026-11-08, nothing bought or installed yet.

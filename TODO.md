@@ -7,7 +7,7 @@
 
 - [x] 2026-12-27: [LeanTube](https://github.com/hyperpuncher/leantube) 0.20.1 (`org.hyperpuncher.leantube`) installed from its GitHub release, checksum checked, no service and no install scripts in the package. Not opened yet.
 - [x] 2026-12-28: updated to 0.21.0 the same way.
-- [ ] Videos stop after 30 to 60 seconds, or right after a jump. Not a crash: YouTube answers the next piece with HTTP 403, a new link is refused too (`player failure stage=reader reader=-5` in `/tmp/leantube.log` on the TV). Same as [issue 6](https://github.com/hyperpuncher/leantube/issues/6), open. Seen with 0.20.1; not known yet for 0.21.0.
+- [ ] Videos stop after 30 to 60 seconds, or right after a jump. Not a crash: YouTube answers the next piece with HTTP 403, a new link is refused too (`player failure stage=reader reader=-5` in `/tmp/leantube.log` on the TV). Same as [issue 6](https://github.com/hyperpuncher/leantube/issues/6), open. Seen with 0.20.1 and 0.21.0. To try: signing in, because LeanTube then asks YouTube as a TV (`TV_Samsung`) instead of as `visionos` (`resolve` in its `src/youtube/client.odin`). Not tested.
 - [ ] For updates: in Homebrew Channel, Settings, Repositories, add `https://leantube.app/webos`.
 
 ## Bluetooth does not always start (remote without pointer)

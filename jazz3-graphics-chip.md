@@ -9,13 +9,25 @@ Jazz 3 stuttered in its title menu. The game can draw in two ways, and it used t
 
 | | Who draws | On this TV |
 | --- | --- | --- |
-| `OpenGL=off` | the processor, every pixel (Unreal's software renderer) | stutters in the menu |
-| `OpenGL=on` | the graphics chip, through OpenGL ES | smooth, and the sky has no dot pattern |
+| `OpenGL=off` | the processor, every pixel (Unreal's software renderer) | 9 frames a second in the menu |
+| `OpenGL=on` | the graphics chip, through OpenGL ES | 26 frames a second in the menu, and the sky has no dot pattern |
 
-Almost all of the game runs in one thread, so three of the four cores can't help it. Measured in the menu, that thread used 78% of a core with
-the software renderer and 91% with OpenGL. So OpenGL is not less work for the processor. No frame rate was measured: that it is smooth is what
-it looked like on the TV. Heavier levels haven't been checked.
-Four Swords was also still running in the background during these measurements, so the numbers alone may be lower.
+Measured on the TV with no other game running, 10 seconds each:
+
+| | Frames a second | Slowest frame |
+| --- | --- | --- |
+| Title menu, software | 9 | 234 ms |
+| Title menu, graphics chip | 26 | 51 ms |
+| First level (`jvillage`), software | 13 | 177 ms |
+| First level (`jvillage`), graphics chip | 13 to 20 | 92 ms |
+
+So it is much better, but not fluid, least of all in a level. Almost all of the game runs in one thread, and that one keeps a core over 90% busy
+either way: the processor is the limit now, not the drawing. A lower resolution would not help much with the graphics chip.
+
+The other games for comparison, at their start: Four Swords 60, Jazz 1, Jazz 2 and Jazz GBA 120, which is the TV's own rate.
+
+A game left with Home keeps running, so that you can switch back to it. It also keeps using the processor: Four Swords in the background took most of a
+core. Close it before playing Jazz 3.
 
 ## What was changed
 

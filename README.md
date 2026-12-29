@@ -72,6 +72,7 @@ comes back. Apps now have to ask Homebrew Channel for the stick themselves at
 startup: Four Swords and the four Jazz games do, and so does the RetroArch
 test build (`com.retroarch.webos.test`). The released RetroArch does not, so
 with that one, use the command below or restart the TV with the stick in.
+Why, and how it works now: [`usb-stick-per-app.md`](usb-stick-per-app.md).
 
 By hand: `mount --bind /tmp/usb/sda/sda /var/palm/jail/com.retroarch.webos/tmp/usb/sda/sda`.
 

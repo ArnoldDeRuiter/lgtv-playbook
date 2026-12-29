@@ -15,6 +15,7 @@ Jazz 3 stuttered in its title menu. The game can draw in two ways, and it used t
 Almost all of the game runs in one thread, so three of the four cores can't help it. Measured in the menu, that thread used 78% of a core with
 the software renderer and 91% with OpenGL. So OpenGL is not less work for the processor. No frame rate was measured: that it is smooth is what
 it looked like on the TV. Heavier levels haven't been checked.
+Four Swords was also still running in the background during these measurements, so the numbers alone may be lower.
 
 ## What was changed
 

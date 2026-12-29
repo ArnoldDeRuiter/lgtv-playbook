@@ -53,6 +53,10 @@ using normal Ansible remote modules.
   upstream guide's repo about the boot-time delay we diagnosed. Written,
   not confirmed posted yet.
 
+## Speed of the ported games
+
+What made Four Swords and the four Jazz games faster on this TV, and what didn't: [`game-performance.md`](game-performance.md).
+
 ## Jazz Jackrabbit 3 on the graphics chip
 
 Why the game stuttered and what fixed it: [`jazz3-graphics-chip.md`](jazz3-graphics-chip.md).

@@ -53,6 +53,10 @@ using normal Ansible remote modules.
   upstream guide's repo about the boot-time delay we diagnosed. Written,
   not confirmed posted yet.
 
+## Jazz Jackrabbit 3 on the graphics chip
+
+Why the game stuttered and what fixed it: [`jazz3-graphics-chip.md`](jazz3-graphics-chip.md).
+
 ## USB sticks inside an app's jail
 
 RetroArch (`com.retroarch.webos`, from Homebrew Channel) runs chrooted in

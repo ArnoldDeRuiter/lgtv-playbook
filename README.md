@@ -61,9 +61,9 @@ What made Four Swords and the four Jazz games faster on this TV, and what didn't
 
 Why the game stuttered and what fixed it: [`jazz3-graphics-chip.md`](jazz3-graphics-chip.md).
 
-## Jazz games with their original icons
+## Jazz games and Four Swords with their original icons
 
-The icons, and the script that installs the six Jazz games with them: [`jazz-apps/`](jazz-apps/README.md).
+The icons, and the script that installs the six Jazz games and Four Swords with them: [`jazz-apps/`](jazz-apps/README.md).
 
 ## USB sticks inside an app's jail
 

@@ -1,4 +1,4 @@
-# Jazz games on the TV, with their original icons
+# Jazz games and Four Swords on the TV, with their original icons
 
 For Captain's own TV only. The packages and icons contain parts of the games: never publish them, and keep this repository private.
 
@@ -10,15 +10,18 @@ For Captain's own TV only. The packages and icons contain parts of the games: ne
 | `batterycheck` | the icon in `Battery.exe` |
 | `jj3` | the logo in its `Help` folder; its own icon is only 32x32 |
 | `jjgba` | Jazz from the main menu, as a Game Boy Advance game has no icon |
+| `fourswords` | the memory card icon in its save file, with the banner from there as splash screen (the same banner as on the disc) |
+| `fourswords-rupees` | the icon Four Swords is built with, and the same splash screen |
 
 ```sh
-python3 -I jazz-apps/icons.py                  # draw icons/ again from the games in ../openjazz (needs Pillow)
+python3 -I jazz-apps/icons.py                  # draw icons/ and splash/ again from the games (needs Pillow)
 python3 -I jazz-apps/install.py --dry-run      # only try to make the packages
-python3 -I jazz-apps/install.py jj2 jj3        # install these; without a name, all six, one at a time
+python3 -I jazz-apps/install.py jj2 jj3        # install these; without a name, all seven, one at a time
+python3 -I jazz-apps/install.py fourswords-rupees   # Four Swords with its other icon
 ```
 
-`install.py` takes the `.ipk` files as they were built, changes only `icon.png`, and checks every file on the TV afterwards. It stops when the
+`install.py` takes the `.ipk` files as they were built, changes only `icon.png` (and the splash screen of Four Swords), and checks every file on the TV afterwards. It stops when the
 game is running. A missing `jj2-christmas` or `battery-check` folder is copied to `jazz/` on the USB stick. Saves in `jazz/saves/` are left alone.
 
-The packages come from `private/usb-webos/jazz` in Four Swords, and for Battery Check and Christmas from `make NAME TARGET=webos` in `jj2-recomp`.
+The packages come from `private/usb-webos/` in Four Swords, and for Battery Check and Christmas from `make NAME TARGET=webos` in `jj2-recomp`.
 After installing a package any other way, the plain icon is back: run `install.py` again.

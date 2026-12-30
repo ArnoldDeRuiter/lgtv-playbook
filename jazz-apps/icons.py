@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Draw the launcher icons of the Jazz games from Captain's own copies. Usage: icons.py [OUTPUT_FOLDER]   (default: icons/ here)
+"""Draw the launcher icons of the Jazz games and Four Swords, and the splash screen of Four Swords, from Captain's own copies.
+
+Usage: icons.py [OUTPUT_FOLDER]   (default: this folder; writes icons/ and splash/ in it)
 
 The pictures belong to the makers of the games: keep them in this private repository.
 """
@@ -15,6 +17,7 @@ from PIL import Image, ImageDraw
 
 HOME = Path(__file__).resolve().parents[2]
 JAZZ = HOME / "openjazz"
+SAVE = HOME / "4swd-nx-android/Four-Swords-Adventures-Reunited/private/saves/fsa-save.gci"
 SIZE = 130
 
 
@@ -94,10 +97,43 @@ def advance():
     return picture.resize((408, 408), Image.NEAREST).resize((SIZE, SIZE), Image.LANCZOS)
 
 
-ICONS = {"jazz": jazz1, "jj2": jazz2, "jj2christmas": christmas, "batterycheck": battery, "jj3": jazz3, "jjgba": advance}
+def card_picture(start, width, height):
+    """A picture in the GameCube save file: 8 bits a pixel in tiles of 8x4, then 256 colours."""
+    data = SAVE.read_bytes()[start:]
+    colours = []
+    for (value,) in struct.iter_unpack(">H", data[width * height:width * height + 512]):
+        if value & 0x8000:
+            colours.append(tuple((value >> shift & 31) * 255 // 31 for shift in (10, 5, 0)) + (255,))
+        else:
+            colours.append(tuple((value >> shift & 15) * 17 for shift in (8, 4, 0)) + ((value >> 12) * 255 // 7,))
+    image = Image.new("RGBA", (width, height))
+    for i in range(width * height):
+        tile, inside = divmod(i, 32)
+        row, column = divmod(tile, width // 8)
+        image.putpixel((column * 8 + inside % 8, row * 4 + inside // 8), colours[data[i]])
+    return image
+
+
+def four_swords():
+    """The icon the GameCube shows for the save: after the 64 bytes of the entry and the banner (96x32, 256 colours)."""
+    return on(backdrop((95, 150, 90), (15, 50, 35)), card_picture(64 + 96 * 32 + 512, 32, 32), 4)
+
+
+def four_swords_splash():
+    """The banner of the save, each pixel 12 times as big, for the whole screen."""
+    banner = card_picture(64, 96, 32).resize((96 * 12, 32 * 12), Image.NEAREST)
+    image = Image.new("RGBA", (1920, 1080), "black")
+    image.alpha_composite(banner, ((1920 - banner.width) // 2, (1080 - banner.height) // 2))
+    return image
+
+
+ICONS = {"jazz": jazz1, "jj2": jazz2, "jj2christmas": christmas, "batterycheck": battery, "jj3": jazz3, "jjgba": advance,
+         "fourswords": four_swords}
 
 if __name__ == "__main__":
-    to = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent / "icons"
-    to.mkdir(parents=True, exist_ok=True)
+    to = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent
+    for folder in ("icons", "splash"):
+        (to / folder).mkdir(parents=True, exist_ok=True)
     for name, draw in ICONS.items():
-        draw().convert("RGB").save(to / f"{name}.png", optimize=True)
+        draw().convert("RGB").save(to / "icons" / f"{name}.png", optimize=True)
+    four_swords_splash().convert("RGB").save(to / "splash/fourswords.png", optimize=True)

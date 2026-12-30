@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Install the Jazz games on the TV with their original icons. Usage: install.py [NAME ...]   (--dry-run only makes the packages)
+"""Install the Jazz games and Four Swords on the TV with their original icons. Usage: install.py [NAME ...]   (--dry-run only makes the packages)
 
-Names: jazz jj2 jj2christmas batterycheck jj3 jjgba; without one, all of them, one at a time.
-Takes the packages as built, changes only the icon, and copies a game to the USB stick when it isn't there yet.
+Names: jazz jj2 jj2christmas batterycheck jj3 jjgba fourswords; without one, all of them, one at a time.
+fourswords-rupees is Four Swords with the icon it was built with.
+Takes the packages as built, changes only the icon and the splash screen, and copies a game to the USB stick when it isn't there yet.
 """
 import hashlib
 import io
+import json
 import shlex
 import subprocess
 import sys
@@ -14,20 +16,24 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 HOME = HERE.parents[1]
-BUILT = HOME / "4swd-nx-android/Four-Swords-Adventures-Reunited/private/usb-webos/jazz"
+USB = HOME / "4swd-nx-android/Four-Swords-Adventures-Reunited/private/usb-webos"
+BUILT = USB / "jazz"
 JJ2 = HOME / "jj2-recomp"
 GAMES = HOME / "openjazz/games"
 STICK = "/tmp/usb/sda/sda"
 APPS = "/media/developer/apps/usr/palm/applications"
 UPLOAD = "/media/developer/temp/jazz-install.ipk"      # not /tmp: that is the TV's memory
-# name: (package, folder on the stick, where to copy it from if it is missing)
+FOUR_SWORDS = ("org.reunited.fourswords", USB / "four-swords/four-swords.ipk", "four-swords/game.ciso", None)
+# name: (app, package, game on the stick, where to copy it from if it is missing)
 PACKAGES = {
-    "jazz": (BUILT / "org.jazzrecompiled.jazz_1.3.0_arm.ipk", "jj1", None),
-    "jj2": (BUILT / "org.jazzrecompiled.jj2_1.0.0_arm.ipk", "jj2", None),
-    "jj2christmas": (JJ2 / "build-jj2-christmas/webos/package/org.jazzrecompiled.jj2christmas_1.0.0_arm.ipk", "jj2-christmas", GAMES / "jj2-christmas"),
-    "batterycheck": (JJ2 / "build-battery-check/webos/package/org.jazzrecompiled.batterycheck_1.0.0_arm.ipk", "battery-check", GAMES / "battery-check"),
-    "jj3": (BUILT / "org.jazzrecompiled.jj3_1.0.0_arm.ipk", "jj3", None),
-    "jjgba": (BUILT / "org.jazzrecompiled.jjgba_1.0.0_arm.ipk", "jjgba.gba", None),
+    "jazz": ("org.jazzrecompiled.jazz", BUILT / "org.jazzrecompiled.jazz_1.3.0_arm.ipk", "jazz/jj1", None),
+    "jj2": ("org.jazzrecompiled.jj2", BUILT / "org.jazzrecompiled.jj2_1.0.0_arm.ipk", "jazz/jj2", None),
+    "jj2christmas": ("org.jazzrecompiled.jj2christmas", JJ2 / "build-jj2-christmas/webos/package/org.jazzrecompiled.jj2christmas_1.0.0_arm.ipk", "jazz/jj2-christmas", GAMES / "jj2-christmas"),
+    "batterycheck": ("org.jazzrecompiled.batterycheck", JJ2 / "build-battery-check/webos/package/org.jazzrecompiled.batterycheck_1.0.0_arm.ipk", "jazz/battery-check", GAMES / "battery-check"),
+    "jj3": ("org.jazzrecompiled.jj3", BUILT / "org.jazzrecompiled.jj3_1.0.0_arm.ipk", "jazz/jj3", None),
+    "jjgba": ("org.jazzrecompiled.jjgba", BUILT / "org.jazzrecompiled.jjgba_1.0.0_arm.ipk", "jazz/jjgba.gba", None),
+    "fourswords": FOUR_SWORDS,
+    "fourswords-rupees": FOUR_SWORDS,
 }
 
 
@@ -35,8 +41,8 @@ def tv(command, **options):
     return subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "LogLevel=ERROR", "tvtje", command], check=True, stdout=subprocess.PIPE, **options).stdout
 
 
-def with_icon(package, icon):
-    """The same package with another icon.png. Returns it and the checksum of each file in it."""
+def with_pictures(package, icon, splash):
+    """The same package with another icon.png, and a splash screen if there is one. Returns it and the checksum of each file in it."""
     parts, at, sums = package.read_bytes(), 8, {}
     result = io.BytesIO()
     result.write(parts[:8])
@@ -47,21 +53,32 @@ def with_icon(package, icon):
         if head.startswith(b"data.tar.gz"):
             new = io.BytesIO()
             with tarfile.open(fileobj=io.BytesIO(content)) as old, tarfile.open(fileobj=new, mode="w:gz", format=tarfile.GNU_FORMAT) as out:
+                def add(item, data):
+                    item.size = len(data)
+                    out.addfile(item, io.BytesIO(data))
+                    if "/applications/" in item.name:
+                        sums[item.name.rsplit("/", 1)[1]] = hashlib.sha256(data).hexdigest()
+
                 for item in old:
-                    data = old.extractfile(item).read() if item.isfile() else None
+                    if not item.isfile():
+                        out.addfile(item)
+                        continue
+                    data = old.extractfile(item).read()
                     if item.name.endswith("/icon.png"):
                         data = icon
-                        item.size = len(data)
-                    out.addfile(item, io.BytesIO(data) if data is not None else None)
-                    if data is not None and "/applications/" in item.name:
-                        sums[item.name.rsplit("/", 1)[1]] = hashlib.sha256(data).hexdigest()
+                    if splash and item.name.endswith("/appinfo.json"):
+                        data = json.dumps(json.loads(data) | {"splashBackground": "splash.png"}, indent=1).encode()
+                        picture = tarfile.TarInfo(item.name.replace("appinfo.json", "splash.png"))
+                        picture.mode = 0o644
+                        add(picture, splash)
+                    add(item, data)
             content = new.getvalue()
         result.write(head[:48] + f"{len(content):<10}".encode() + head[58:] + content + b"\n" * (len(content) % 2))
     return result.getvalue(), sums
 
 
 def copy_game(folder, source):
-    there = f"{STICK}/jazz/{folder}"
+    there = f"{STICK}/{folder}"
     if tv(f"test -e {there} && echo yes || true").strip():
         return
     if source is None:
@@ -107,12 +124,12 @@ def install(app, package, sums):
 
 
 def main():
-    names = [a for a in sys.argv[1:] if a != "--dry-run"] or list(PACKAGES)
+    names = [a for a in sys.argv[1:] if a != "--dry-run"] or [n for n in PACKAGES if n != "fourswords-rupees"]
     for name in names:
-        package, game, source = PACKAGES[name]
-        app = package.name.split("_")[0]
+        app, package, game, source = PACKAGES[name]
+        splash = HERE / "splash" / (name.split("-")[0] + ".png")
         print(app, flush=True)
-        data, sums = with_icon(package, (HERE / "icons" / f"{name}.png").read_bytes())
+        data, sums = with_pictures(package, (HERE / "icons" / f"{name}.png").read_bytes(), splash.read_bytes() if splash.exists() else None)
         if "--dry-run" in sys.argv:
             print("  ", len(data), "bytes:", ", ".join(sums))
             continue

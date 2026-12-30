@@ -2,7 +2,7 @@
 """Install the Jazz games and Four Swords on the TV with their original icons. Usage: install.py [NAME ...]   (--dry-run only makes the packages)
 
 Names: jazz jj2 jj2christmas batterycheck jj3 jjgba fourswords; without one, all of them, one at a time.
-fourswords-rupees is Four Swords with the icon it was built with.
+fourswords-rupees is Four Swords with the icon it was built with. --battle gives it the other splash screen.
 Takes the packages as built, changes only the icon and the splash screen, and copies a game to the USB stick when it isn't there yet.
 """
 import hashlib
@@ -124,10 +124,10 @@ def install(app, package, sums):
 
 
 def main():
-    names = [a for a in sys.argv[1:] if a != "--dry-run"] or [n for n in PACKAGES if n != "fourswords-rupees"]
+    names = [a for a in sys.argv[1:] if not a.startswith("--")] or [n for n in PACKAGES if n != "fourswords-rupees"]
     for name in names:
         app, package, game, source = PACKAGES[name]
-        splash = HERE / "splash" / (name.split("-")[0] + ".png")
+        splash = HERE / "splash" / (name.split("-")[0] + ("-battle.png" if "--battle" in sys.argv else ".png"))
         print(app, flush=True)
         data, sums = with_pictures(package, (HERE / "icons" / f"{name}.png").read_bytes(), splash.read_bytes() if splash.exists() else None)
         if "--dry-run" in sys.argv:

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draw the launcher icons of the Jazz games and Four Swords, from Captain's own copies, and the splash screen of Four Swords.
+"""Draw the launcher icons of the Jazz games and Four Swords, from Captain's own copies, and the splash screens of Four Swords.
 
 Usage: icons.py [OUTPUT_FOLDER]   (default: this folder; writes icons/ and splash/ in it)
 
@@ -13,11 +13,12 @@ import sys
 import tempfile
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 HOME = Path(__file__).resolve().parents[2]
 JAZZ = HOME / "openjazz"
 SAVE = HOME / "4swd-nx-android/Four-Swords-Adventures-Reunited/private/saves/fsa-save.gci"
+SPLASH = Path(__file__).resolve().parent / "splash"
 SIZE = 130
 
 
@@ -120,13 +121,43 @@ def four_swords():
 
 
 def four_swords_splash():
-    """Captain's picture, twice as wide as high, cut at the sides to fill the screen. The cut keeps the logo on the right whole."""
-    picture = Image.open(Path(__file__).resolve().parent / "splash/fourswords-source.jpg").convert("RGB")
-    width = round(picture.height * 16 / 9)
-    left = round((picture.width - width) * .88)
-    return picture.crop((left, 0, left + width, picture.height)).resize((1920, 1080), Image.LANCZOS)
+    """Captain's green wallpaper (5:4) made as wide as the TV, without the lines of text at the bottom.
+
+    Its rays go on past the sides: a new pixel takes the colour where its ray leaves the picture, a bit darker further out, plus the grain of the cloth.
+    """
+    picture = Image.open(SPLASH / "fourswords-source.jpg").convert("RGB")
+    wide, high = picture.size
+    colour, smooth, smoother = (i.load() for i in (picture, picture.filter(ImageFilter.GaussianBlur(2)), picture.filter(ImageFilter.GaussianBlur(7))))
+    middle_x, middle_y, top, bottom = 700, 640, 4, 1412             # where the rays start, and the rows that are kept
+    inset, blend, grain = 10, 30, 55
+    full = round((bottom - top) * 16 / 9)
+    left = round((full - wide) / 2)
+    image = Image.new("RGB", (full, bottom - top))
+    image.paste(picture.crop((0, top, wide, bottom)), (left, 0))
+    pixels = image.load()
+    for x in [*range(-left, blend), *range(wide - blend, full - left)]:
+        out = max(0, -x, x - wide + 1)
+        light = 1 - .35 * min(1, out / 330)
+        own = max(0, min(1, min(x, wide - 1 - x) / blend))         # the picture itself, near its edge
+        scale = min(1, ((wide - 1 - inset - middle_x) if x > middle_x else (middle_x - inset)) / abs(x - middle_x))
+        edge_x = int(middle_x + (x - middle_x) * scale)
+        cloth_x = min(max(x, 0), wide - 1) if not out else -out % grain if x < 0 else wide - 1 - -out % grain
+        for y in range(top, bottom):
+            ray = smoother[edge_x, int(min(max(middle_y + (y - middle_y) * scale, inset), high - 1 - inset))]
+            new = [r * light + c - s for r, c, s in zip(ray, colour[cloth_x, y], smooth[cloth_x, y])]
+            if own:
+                new = [c * own + n * (1 - own) for c, n in zip(colour[x, y], new)]
+            pixels[x + left, y - top] = tuple(max(0, min(255, round(n))) for n in new)
+    return image.resize((1920, 1080), Image.LANCZOS)
 
 
+def four_swords_battle():
+    """Captain's battle picture (2:1), cut at the sides: as near the middle as it can be with the logo on the right whole."""
+    picture = Image.open(SPLASH / "fourswords-battle-source.jpg").convert("RGB")
+    return picture.crop((128, 0, 1550, 800)).resize((1920, 1080), Image.LANCZOS)
+
+
+SPLASHES = {"fourswords": four_swords_splash, "fourswords-battle": four_swords_battle}
 ICONS = {"jazz": jazz1, "jj2": jazz2, "jj2christmas": christmas, "batterycheck": battery, "jj3": jazz3, "jjgba": advance,
          "fourswords": four_swords}
 
@@ -136,4 +167,5 @@ if __name__ == "__main__":
         (to / folder).mkdir(parents=True, exist_ok=True)
     for name, draw in ICONS.items():
         draw().convert("RGB").save(to / "icons" / f"{name}.png", optimize=True)
-    four_swords_splash().convert("RGB").save(to / "splash/fourswords.png", optimize=True)
+    for name, draw in SPLASHES.items():
+        draw().save(to / "splash" / f"{name}.png", optimize=True)

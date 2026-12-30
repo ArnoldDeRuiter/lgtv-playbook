@@ -10,7 +10,7 @@ For Captain's own TV only. The packages and icons contain parts of the games: ne
 | `batterycheck` | the icon in `Battery.exe` |
 | `jj3` | the logo in its `Help` folder; its own icon is only 32x32 |
 | `jjgba` | Jazz from the main menu, as a Game Boy Advance game has no icon |
-| `fourswords` | the memory card icon in its save file, and `splash/fourswords-source.jpg` as splash screen, cut to fill the screen |
+| `fourswords` | the memory card icon in its save file, and the green picture in `splash/` as splash screen, widened to fill the screen |
 | `fourswords-rupees` | the icon Four Swords is built with, and the same splash screen |
 
 ```sh
@@ -18,6 +18,7 @@ python3 -I jazz-apps/icons.py                  # draw icons/ and splash/ again f
 python3 -I jazz-apps/install.py --dry-run      # only try to make the packages
 python3 -I jazz-apps/install.py jj2 jj3        # install these; without a name, all seven, one at a time
 python3 -I jazz-apps/install.py fourswords-rupees   # Four Swords with its other icon
+python3 -I jazz-apps/install.py fourswords --battle # Four Swords with the battle picture as splash screen
 ```
 
 `install.py` takes the `.ipk` files as they were built, changes only `icon.png` (and the splash screen of Four Swords), and checks every file on the TV afterwards. It stops when the

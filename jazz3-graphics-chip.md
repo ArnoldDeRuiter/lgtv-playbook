@@ -12,6 +12,8 @@ Jazz 3 stuttered in its title menu. The game can draw in two ways, and it used t
 | `OpenGL=off` | the processor, every pixel (Unreal's software renderer) | 9 frames a second in the menu |
 | `OpenGL=on` | the graphics chip, through OpenGL ES | 26 frames a second in the menu, and the sky has no dot pattern |
 
+**Later the same night the game's own code became about twice as fast**, and the menu now runs at about 50 and a level at 32 to 49: [`game-performance.md`](game-performance.md). The numbers below are from before that.
+
 Measured on the TV with no other game running, 10 seconds each:
 
 | | Frames a second | Slowest frame |
@@ -41,7 +43,7 @@ ssh tvtje "sed -i 's/^OpenGL=off/OpenGL=on/' /tmp/usb/sda/sda/jazz/saves/jj3/fix
 
 ## Turning it off or on
 
-- **In the game:** the remote's red button opens the menu with this setting. It counts from the next start.
+- **In the game:** channel up on the remote opens the menu with this setting, in the title menu; in a level it jumps. It counts from the next start.
 - **By hand:** change `OpenGL=` in `jazz/saves/jj3/fixes.ini` on the stick.
 
 ## Is it in use?

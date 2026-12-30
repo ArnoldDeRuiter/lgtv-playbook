@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draw the launcher icons of the Jazz games and Four Swords, and the splash screen of Four Swords, from Captain's own copies.
+"""Draw the launcher icons of the Jazz games and Four Swords, from Captain's own copies, and the splash screen of Four Swords.
 
 Usage: icons.py [OUTPUT_FOLDER]   (default: this folder; writes icons/ and splash/ in it)
 
@@ -120,11 +120,11 @@ def four_swords():
 
 
 def four_swords_splash():
-    """The banner of the save, each pixel 12 times as big, for the whole screen."""
-    banner = card_picture(64, 96, 32).resize((96 * 12, 32 * 12), Image.NEAREST)
-    image = Image.new("RGBA", (1920, 1080), "black")
-    image.alpha_composite(banner, ((1920 - banner.width) // 2, (1080 - banner.height) // 2))
-    return image
+    """Captain's picture, twice as wide as high, cut at the sides to fill the screen. The cut keeps the logo on the right whole."""
+    picture = Image.open(Path(__file__).resolve().parent / "splash/fourswords-source.jpg").convert("RGB")
+    width = round(picture.height * 16 / 9)
+    left = round((picture.width - width) * .88)
+    return picture.crop((left, 0, left + width, picture.height)).resize((1920, 1080), Image.LANCZOS)
 
 
 ICONS = {"jazz": jazz1, "jj2": jazz2, "jj2christmas": christmas, "batterycheck": battery, "jj3": jazz3, "jjgba": advance,

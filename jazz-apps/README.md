@@ -10,7 +10,7 @@ For Captain's own TV only. The packages and icons contain parts of the games: ne
 | `batterycheck` | the icon in `Battery.exe` |
 | `jj3` | the logo in its `Help` folder; its own icon is only 32x32 |
 | `jjgba` | Jazz from the main menu, as a Game Boy Advance game has no icon |
-| `fourswords` | the memory card icon in its save file, with the banner from there as splash screen (the same banner as on the disc) |
+| `fourswords` | the memory card icon in its save file, and `splash/fourswords-source.jpg` as splash screen, cut to fill the screen |
 | `fourswords-rupees` | the icon Four Swords is built with, and the same splash screen |
 
 ```sh

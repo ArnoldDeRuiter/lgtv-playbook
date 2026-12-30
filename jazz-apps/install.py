@@ -14,6 +14,8 @@ import sys
 import tarfile
 from pathlib import Path
 
+from PIL import Image
+
 HERE = Path(__file__).resolve().parent
 HOME = HERE.parents[1]
 USB = HOME / "4swd-nx-android/Four-Swords-Adventures-Reunited/private/usb-webos"
@@ -42,8 +44,9 @@ def tv(command, **options):
 
 
 def with_pictures(package, icon, splash):
-    """The same package with another icon.png, and a splash screen if there is one. Returns it and the checksum of each file in it."""
+    """The same package with another icon.png, a splash screen if there is one, and the icon's edge colour for the rounded tile around it. Returns it and the checksum of each file in it."""
     parts, at, sums = package.read_bytes(), 8, {}
+    icon_name = f"icon-{hashlib.sha256(icon).hexdigest()[:8]}.png"      # the home screen keeps showing the old picture under an old name
     result = io.BytesIO()
     result.write(parts[:8])
     while at < len(parts):
@@ -66,8 +69,12 @@ def with_pictures(package, icon, splash):
                     data = old.extractfile(item).read()
                     if item.name.endswith("/icon.png"):
                         data = icon
+                        item.name = item.name.replace("icon.png", icon_name)
+                    if item.name.endswith("/appinfo.json"):
+                        edge = "#%02x%02x%02x" % Image.open(io.BytesIO(icon)).convert("RGB").getpixel((0, 0))
+                        extra = {"icon": icon_name, "largeIcon": icon_name, "iconColor": edge} | ({"splashBackground": "splash.png"} if splash else {})
+                        data = json.dumps(json.loads(data) | extra, indent=1).encode()
                     if splash and item.name.endswith("/appinfo.json"):
-                        data = json.dumps(json.loads(data) | {"splashBackground": "splash.png"}, indent=1).encode()
                         picture = tarfile.TarInfo(item.name.replace("appinfo.json", "splash.png"))
                         picture.mode = 0o644
                         add(picture, splash)

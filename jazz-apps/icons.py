@@ -33,11 +33,11 @@ def program_icon(path):
 
 
 def backdrop(inner, outer):
-    """A square that is lighter in the middle."""
+    """A square that is lighter in the middle. Its whole edge is the outer colour, which the TV continues around it (iconColor)."""
     image = Image.new("RGBA", (SIZE, SIZE))
     for y in range(SIZE):
         for x in range(SIZE):
-            far = min(1, ((x - SIZE / 2) ** 2 + (y - SIZE / 2) ** 2) ** .5 / (SIZE * .68))
+            far = min(1, ((x - SIZE / 2) ** 2 + (y - SIZE / 2) ** 2) ** .5 / (SIZE / 2 - 2))
             image.putpixel((x, y), tuple(round(a + (b - a) * far) for a, b in zip(inner, outer)) + (255,))
     return image
 
@@ -61,11 +61,9 @@ def jazz2():
 def christmas():
     image = backdrop((190, 40, 50), (80, 5, 20))
     draw, dice = ImageDraw.Draw(image), random.Random(1999)
-    for _ in range(34):
-        x, y, r = dice.randrange(SIZE), dice.randrange(SIZE - 14), dice.choice((2, 2, 4))
+    for _ in range(60):
+        x, y, r = dice.randrange(4, SIZE - 8), dice.randrange(4, SIZE - 8), dice.choice((2, 2, 4))
         draw.rectangle((x, y, x + r - 1, y + r - 1), fill="white")
-    draw.ellipse((-30, 108, 90, 170), fill=(225, 235, 250))
-    draw.ellipse((40, 112, 170, 170), fill="white")
     return on(image, program_icon(JAZZ / "games/jj2-christmas/Jazz2.exe"), 2)
 
 
@@ -79,6 +77,8 @@ def jazz3():
     image = Image.new("RGBA", (SIZE, SIZE), "white")
     title, ship = logo.crop((90, 4, 484, 219)), logo.crop((3, 160, 199, 250))
     ImageDraw.Draw(title).rectangle((0, 156, 105, 215), fill="white")       # the ship's top, drawn below instead
+    for box in ((80, 0, 196, 8), (125, 0, 196, 19), (192, 0, 196, 90)):       # and the title's underside
+        ImageDraw.Draw(ship).rectangle(box, fill="white")
     title.thumbnail((SIZE - 2, SIZE), Image.LANCZOS)
     ship.thumbnail((104, SIZE), Image.LANCZOS)
     image.paste(title, (1, 5))
@@ -94,8 +94,13 @@ def advance():
         subprocess.run([HOME / "jjgba-recomp/build/ubuntu/jjgba", "--script", script, "--frames", "1301", "--pictures", folder, "--every", "1300",
                         JAZZ / "jazzpack/Jazz Jackrabbit (USA, Europe).gba"], check=True, stdout=subprocess.DEVNULL)
         picture = Image.open(Path(folder, "001300.ppm")).convert("RGBA")
-    picture = picture.crop((115, 0, 217, 102))
-    return picture.resize((408, 408), Image.NEAREST).resize((SIZE, SIZE), Image.LANCZOS)
+    # Only the white disc is lit; around it the menu is darkened.
+    side, blue = 94, picture.getpixel((2, 2))
+    picture = picture.crop((115, 9, 115 + side, 9 + side)).resize((side * 4, side * 4), Image.NEAREST)
+    disc = Image.new("L", picture.size)
+    ImageDraw.Draw(disc).ellipse((4, 4, side * 4 - 5, side * 4 - 5), fill=255)
+    picture.putalpha(disc)
+    return on(Image.new("RGBA", (SIZE, SIZE), blue), picture.resize((SIZE - 6, SIZE - 6), Image.LANCZOS))
 
 
 def card_picture(start, width, height):
